@@ -42,3 +42,15 @@ feishu-taxi-reimburse/
 - 读取记录需要 `base:record:retrieve` 权限，补权方法见 SKILL.md「前置条件」
 - 附件上传必须用相对路径（lark-cli 限制），流程里已处理
 - 多页发票的 pdftotext 文本会乱序，取数一律以 XML 为准
+
+## 版本与发布
+
+版本号记录在 `SKILL.md` frontmatter（`version` 字段）和 `CHANGELOG.md`。改动后的发布节奏：
+
+```bash
+# 1. 修改代码/文档
+# 2. 在 CHANGELOG.md 追加新版本条目，同步 SKILL.md 的 version
+git add -A && git commit -m "..."
+git tag -a vX.Y.Z -m "..."
+git push && git push origin vX.Y.Z
+```
