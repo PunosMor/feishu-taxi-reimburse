@@ -50,7 +50,9 @@ def scan(folder, classify):
         if os.path.isdir(sub):
             files += [os.path.join(cat, f) for f in sorted(os.listdir(sub))]
 
-    groups = defaultdict(dict)  # provider -> {kind: relpath}
+    groups = defaultdict(dict)  # 票组key(服务商-金额-行程数) -> {kind: relpath}
+    # 注意：同一服务商可能有多张发票（金额/行程数不同），归组键必须含金额和行程数，
+    # 否则同服务商的票会互相覆盖、静默丢票（v1.1.1 修复）。
     unmatched = []
     for f in files:
         base = os.path.basename(f)
@@ -58,7 +60,8 @@ def scan(folder, classify):
         if not m:
             unmatched.append(f)
             continue
-        groups[m.group('provider')][m.group('kind') + os.path.splitext(base)[1]] = f
+        gkey = f"{m.group('provider')}-{m.group('amount')}元-{m.group('trips')}个行程"
+        groups[gkey][m.group('kind') + os.path.splitext(base)[1]] = f
 
     if classify:
         for rel in files:
@@ -94,8 +97,9 @@ def scan(folder, classify):
         for p in sorted(missing):
             report['problems'].append(f'缺{cat}: {p}')
 
-    for provider in sorted(groups):
-        g = groups[provider]
+    for gkey in sorted(groups):
+        g = groups[gkey]
+        provider = gkey.rsplit('-', 2)[0]  # gkey = 服务商-金额元-N个行程；rsplit 只剥掉后两段，服务商名含 '-' 也安全
         xml_rel = g.get('电子发票.xml')
         pdf_rel = g.get('电子发票.pdf')
         entry = {'provider': provider}
